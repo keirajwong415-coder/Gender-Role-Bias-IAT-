@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gender &amp; Role Implicit Association Test</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1c1c1a;--mut:#6b6b66;--card:#fff;--bd:#d9d8d2;--ac:#3b5bdb;--bad:#d6336c;--acbg:#e7ecff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16161a;--fg:#ececea;--mut:#a0a09a;--card:#202026;--bd:#38383f;--ac:#8fa6ff;--bad:#ff6b9a;--acbg:#262c4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16161a;--fg:#ececea;--mut:#a0a09a;--card:#202026;--bd:#38383f;--ac:#8fa6ff;--bad:#ff6b9a;--acbg:#262c4a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .5em}h2{font-size:1.3rem;margin:1.3em 0 .5em}.note{background:color-mix(in srgb,var(--fg) 5%,var(--bg));border-radius:14px;padding:6px 22px 8px;margin:16px 0}.note h3{font-size:1.05rem;margin:.9em 0 .5em}.note p{margin:.5em 0 .9em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:12px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mut{color:var(--mut);font-size:.9rem}
+button{font:inherit;background:var(--ac);color:var(--bg);border:0;border-radius:10px;padding:11px 22px;cursor:pointer}
+button.alt{background:var(--acbg);color:var(--fg);border:1px solid var(--bd)}
+.top{display:flex;justify-content:space-between;gap:10px}
+.lab{flex:1;border:2px solid var(--bd);border-radius:10px;padding:10px;font-weight:600;min-height:3.2em}
+.lab.r{text-align:right}.lab small{display:block;font-weight:400;color:var(--mut)}
+#stim{height:170px;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:700}
+#stim.bad{color:var(--bad)}
+.pad{display:flex;gap:12px}.pad button{flex:1;padding:18px}
+.bar{height:22px;border-radius:6px;background:var(--ac);color:var(--bg);padding:0 8px;font-size:.85rem;line-height:22px;white-space:nowrap}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:left}
+</style></head><body><main id="app"></main>
+<script>
+const W={F:['mother','grandmother','daughter','sister','aunt','woman','girl','she'],
+M:['father','grandfather','son','brother','uncle','man','boy','he'],
+C:['caring','gentle','nurturing','comforting','tender','compassionate','soothing','affectionate'],
+P:['breadwinner','paycheck','career','ambitious','salary','hardworking','driven','income']};
+const N={F:'Female',M:'Male',C:'Nurturing',P:'Hardworking'};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const flip=Math.random()<.5,tl=flip?'M':'F',tr=flip?'F':'M';
+const S=[{L:[tl],R:[tr],n:10,pr:0,t:'Sort the words for gender'},
+{L:['C'],R:['P'],n:10,pr:0,t:'Sort the words for traits'},
+{L:[tl,'C'],R:[tr,'P'],n:20,pr:5,t:'Combined task 1',c:flip?'inc':'con'},
+{L:[tr],R:[tl],n:10,pr:0,t:'Gender sides reversed'},
+{L:[tr,'C'],R:[tl,'P'],n:20,pr:5,t:'Combined task 2',c:flip?'con':'inc'}];
+const app=document.getElementById('app'),rec=S.map(()=>[]);
+const lab=(a)=>a.map(c=>N[c]).join(' <small>or</small> ');
+function intro(){app.innerHTML=`<h1>Implicit Association Test (IAT)</h1>
+<p>This classroom demonstration follows the five-stage structure of Experiment 3 in Greenwald, McGhee, and Schwartz (1998), using gender words and nurturing/hardworking trait and role words.</p>
+<h2>Categories used in this test</h2>
+<div class="note"><h3>Social categories: Female and Male</h3><p>The test uses kinship and pronoun words that are commonly associated with women or men (such as <i>mother</i>, <i>sister</i>, and <i>she</i> for Female, and <i>father</i>, <i>brother</i>, and <i>he</i> for Male). In the task, these words serve as cues for the social categories <b>Female</b> and <b>Male</b>. Unlike first names, these words are familiar across cultures and generations. A word is not a reliable way to determine any real person’s gender identity, and the test uses two categories only for simplicity.</p></div>
+<div class="note"><h3>Attribute categories: Nurturing and Hardworking</h3><p>You will also classify words associated with being nurturing and caring for others (such as <i>caring</i>, <i>gentle</i>, and <i>comforting</i>) and words associated with being hardworking and earning a living (such as <i>ambitious</i>, <i>career</i>, and <i>salary</i>). These categories reflect a common gender-role stereotype: women as nurturing caregivers and men as hardworking breadwinners.</p></div>
+<div class="note"><h3>What the test examines</h3><p>Across the combined stages, you will sometimes classify Female words together with Nurturing words and Male words together with Hardworking words (the stereotype-consistent, <b>congruent</b> pairing), and sometimes the pairings will be reversed: Male with Nurturing and Female with Hardworking (the <b>incongruent</b> pairing). The task compares how quickly and accurately you respond to these pairings. Differences in response speed may reflect the relative strength of learned associations, but they do not by themselves establish what a person consciously believes or how they behave.</p><p><b>These categories do not imply that women are inherently more nurturing or that men are inherently more hardworking.</b> The Nurturing and Hardworking labels describe the words, not the people.</p></div>
+<div class="note"><h3>Important educational note</h3><p>This shortened demonstration is intended for learning about reaction-time tasks and implicit associations. It is not a diagnostic tool, and individual scores should not be interpreted as definitive measures of prejudice, character, or behavior.</p></div>
+<h2>How to respond</h2>
+<p>Use the <b>A</b> key for the category shown on the left and the <b>L</b> key for the category shown on the right (on a phone, tap the buttons). Categorize each item as quickly and accurately as possible. If you make an error, a red ✕ appears; press the correct key to continue with the next item.</p>
+<p>There are five stages and <b>70 trials</b> in total: 10 trials in each single-category stage, and 5 practice + 15 scored trials in each combined stage. Press <b>Space</b> to advance through instruction and transition screens.</p>
+<button data-go onclick="stage(0)">Begin</button>`}
+function stage(i){const s=S[i];app.innerHTML=`<p class="mut">Stage ${i+1} of 5</p><h1>${s.t}</h1>
+<div class="cols"><div class="card"><b>Left (A)</b><br>${lab(s.L)}</div><div class="card"><b>Right (L)</b><br>${lab(s.R)}</div></div>
+<p>Each word belongs to one category. ${s.pr?'The first 5 trials are practice.':''}</p><button data-go onclick="run(${i})">Start</button> <span class="mut">or press Space</span>`}
+function gen(s){const cs=[...s.L,...s.R],p={},ix={};cs.forEach(c=>{p[c]=shuf(W[c]);ix[c]=0});let l=[];
+while(l.length<s.n)l.push(...shuf(cs));return l.slice(0,s.n).map(c=>({c,w:p[c][ix[c]++%8]}))}
+let cur;
+function run(i){const s=S[i],tr=gen(s);cur={i,s,tr,k:0,t0:0,err:false,on:false};
+app.innerHTML=`<p class="mut" id="pg"></p><div class="top"><div class="lab">${lab(s.L)}<small>A</small></div><div class="lab r">${lab(s.R)}<small>L</small></div></div>
+<div id="stim"></div><div class="pad"><button class="alt" onclick="ans('L')">A · left</button><button class="alt" onclick="ans('R')">L · right</button></div>`;next()}
+function next(){const c=cur;if(c.k>=c.tr.length){return c.i<4?stage(c.i+1):results()}
+document.getElementById('pg').textContent=`${c.s.pr&&c.k<c.s.pr?'Practice · ':''}Trial ${c.k+1} of ${c.tr.length}`;
+const st=document.getElementById('stim');st.textContent='';st.className='';c.on=false;
+setTimeout(()=>{st.textContent=c.tr[c.k].w;c.t0=performance.now();c.err=false;c.on=true},300)}
+function ans(side){const c=cur;if(!c||!c.on)return;const t=c.tr[c.k],ok=(c.s.L.includes(t.c)?'L':'R')===side,st=document.getElementById('stim');
+if(!ok){c.err=true;st.classList.add('bad');st.textContent='✕';setTimeout(()=>{if(c.on&&st.classList.contains('bad')){st.classList.remove('bad');st.textContent=t.w}},350);return}
+c.on=false;rec[c.i].push({rt:performance.now()-c.t0,err:c.err,pr:c.k<c.s.pr});c.k++;next()}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='a')ans('L');if(k==='l')ans('R');if(k===' '){const b=document.querySelector('button[data-go]');if(b){e.preventDefault();b.click()}}});
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+function results(){const g={};[2,4].forEach(i=>g[S[i].c]=rec[i].filter(r=>!r.pr&&r.rt<10000));
+const rt=k=>g[k].map(r=>r.rt),m={con:mean(rt('con')),inc:mean(rt('inc'))},eff=m.inc-m.con,d=eff/sd([...rt('con'),...rt('inc')]);
+const er=k=>g[k].filter(r=>r.err).length,max=Math.max(m.con,m.inc);
+const row=(n,k)=>`<tr><td>${n}</td><td>${Math.round(m[k])} ms</td><td>${er(k)} errors</td><td>${Math.round(100*(1-er(k)/g[k].length))}%</td></tr>`;
+const dir=eff>0?'You responded faster when Female was paired with Nurturing and Male with Hardworking, the stereotype-consistent pairing.':'You responded faster for the stereotype-inconsistent pairing (Male + Nurturing, Female + Hardworking).';
+app.innerHTML=`<h1>Your results</h1><div class="card"><div class="bar" style="width:${m.con/max*100}%">Congruent ${Math.round(m.con)} ms</div><br><div class="bar" style="width:${m.inc/max*100}%">Incongruent ${Math.round(m.inc)} ms</div></div>
+<table><tr><th>Condition</th><th>Mean RT</th><th>Errors</th><th>First-try accuracy</th></tr>${row('Congruent','con')}${row('Incongruent','inc')}</table>
+<h2>IAT effect: ${Math.round(eff)} ms (D ≈ ${d.toFixed(2)})</h2><p>${dir}</p>
+<p class="mut">Only the 15 scored trials per combined stage count; practice trials are excluded. RT is time to the correct response. D is the mean difference divided by the pooled standard deviation. Rough guide: |D| near 0.15 slight, 0.35 moderate, 0.65 strong.</p>
+<h2>How to read this</h2><ul><li>The score is relative and short, so it is not suited to research or individual diagnosis.</li><li>Speed also depends on attention, key familiarity and task order (randomized here).</li><li>An IAT may reflect cultural knowledge of stereotypes rather than personal belief.</li></ul>
+<h2>Discussion</h2><ol><li>Which pairing felt harder, and why?</li><li>Does your score match what you would say explicitly?</li><li>How might results differ across cultures or generations?</li></ol><button onclick="location.reload()">Restart</button>`}
+intro();
+</script></body></html>
